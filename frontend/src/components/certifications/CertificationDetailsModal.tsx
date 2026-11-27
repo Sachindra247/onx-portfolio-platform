@@ -72,6 +72,7 @@ export default function CertificationDetailsModal({
     ["Certification", certification.certificationName],
     ["Program", certification.program],
     ["Category", certification.category],
+    ["Certification Type", certification.certificationType],
     ["Status", formatCertificationStatus(certification.status)],
     ["Location", certification.location],
     ["Fee", certification.fee],

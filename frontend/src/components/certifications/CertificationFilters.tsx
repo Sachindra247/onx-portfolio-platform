@@ -7,14 +7,17 @@ interface CertificationFiltersProps {
   vendor: string;
   status: CertificationStatus | "";
   practiceLead: string;
+  certificationType: string;
   vendors: string[];
   practiceLeads: string[];
+  certificationTypes: string[];
   resultCount: number;
   totalCount: number;
   onSearchChange: (value: string) => void;
   onVendorChange: (value: string) => void;
   onStatusChange: (value: CertificationStatus | "") => void;
   onPracticeLeadChange: (value: string) => void;
+  onCertificationTypeChange: (value: string) => void;
   onReset: () => void;
 }
 
@@ -23,21 +26,25 @@ export default function CertificationFilters({
   vendor,
   status,
   practiceLead,
+  certificationType,
   vendors,
   practiceLeads,
+  certificationTypes,
   resultCount,
   totalCount,
   onSearchChange,
   onVendorChange,
   onStatusChange,
   onPracticeLeadChange,
+  onCertificationTypeChange,
   onReset,
 }: CertificationFiltersProps) {
   const hasFilters =
     search.length > 0 ||
     vendor.length > 0 ||
     status.length > 0 ||
-    practiceLead.length > 0;
+    practiceLead.length > 0 ||
+    certificationType.length > 0;
 
   return (
     <div className="certification-filters">
@@ -106,6 +113,21 @@ export default function CertificationFilters({
           {practiceLeads.map((lead) => (
             <option key={lead} value={lead}>
               {lead}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={certificationType}
+          aria-label="Filter by certification type"
+          onChange={(event) => onCertificationTypeChange(event.target.value)}
+        >
+          <option value="">All certification types</option>
+          <option value="unclassified">Unclassified</option>
+
+          {certificationTypes.map((type) => (
+            <option key={type} value={`type:${type}`}>
+              {type}
             </option>
           ))}
         </select>

@@ -117,6 +117,8 @@ export default function CertificationsPage() {
 
   const [practiceLeadFilter, setPracticeLeadFilter] = useState("");
 
+  const [certificationTypeFilter, setCertificationTypeFilter] = useState("");
+
   /*
    * Archived records remain hidden
    * by default.
@@ -274,6 +276,19 @@ export default function CertificationsPage() {
     [certifications],
   );
 
+  const certificationTypeOptions = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          certifications
+            .filter((certification) => certification.status !== "Archived" || (canManageCertifications && showArchived))
+            .map((certification) => certification.certificationType)
+            .filter((type): type is string => Boolean(type?.trim())),
+        ),
+      ).sort((first, second) => first.localeCompare(second)),
+    [certifications, canManageCertifications, showArchived],
+  );
+
   // =========================================================
   // FILTERED CERTIFICATION TABLE
   // =========================================================
@@ -309,6 +324,7 @@ export default function CertificationsPage() {
         certification.practiceLead
           ?.toLocaleLowerCase()
           .includes(normalizedSearch) ||
+        certification.certificationType?.toLocaleLowerCase().includes(normalizedSearch) ||
         certification.notes?.toLocaleLowerCase().includes(normalizedSearch);
 
       const matchesVendor =
@@ -321,7 +337,13 @@ export default function CertificationsPage() {
         practiceLeadFilter.length === 0 ||
         certification.practiceLead === practiceLeadFilter;
 
-      return matchesSearch && matchesVendor && matchesStatus && matchesLead;
+      const matchesCertificationType =
+        certificationTypeFilter === "" ||
+        (certificationTypeFilter === "unclassified"
+          ? !certification.certificationType?.trim()
+          : certificationTypeFilter === `type:${certification.certificationType}`);
+
+      return matchesSearch && matchesVendor && matchesStatus && matchesLead && matchesCertificationType;
     });
 
     return sortCertifications(filtered, sortField, sortDirection);
@@ -331,6 +353,7 @@ export default function CertificationsPage() {
     vendorFilter,
     statusFilter,
     practiceLeadFilter,
+    certificationTypeFilter,
     sortField,
     sortDirection,
     canManageCertifications,
@@ -581,6 +604,8 @@ export default function CertificationsPage() {
 
     setPracticeLeadFilter("");
 
+    setCertificationTypeFilter("");
+
     setShowArchived(false);
 
     setPage(1);
@@ -655,6 +680,8 @@ export default function CertificationsPage() {
       program: values.program.trim() || null,
 
       category: values.category.trim() || null,
+
+      certificationType: values.certificationType.trim() || null,
 
       fee: values.fee.trim() || null,
 
@@ -1054,8 +1081,10 @@ export default function CertificationsPage() {
                     vendor={vendorFilter}
                     status={statusFilter}
                     practiceLead={practiceLeadFilter}
+                    certificationType={certificationTypeFilter}
                     vendors={vendorOptions}
                     practiceLeads={practiceLeadOptions}
+                    certificationTypes={certificationTypeOptions}
                     resultCount={filteredAndSortedCertifications.length}
                     totalCount={
                       certifications.filter(
@@ -1092,6 +1121,10 @@ export default function CertificationsPage() {
                     onPracticeLeadChange={(value) => {
                       setPracticeLeadFilter(value);
 
+                      setPage(1);
+                    }}
+                    onCertificationTypeChange={(value) => {
+                      setCertificationTypeFilter(value);
                       setPage(1);
                     }}
                     onReset={resetCertificationFilters}

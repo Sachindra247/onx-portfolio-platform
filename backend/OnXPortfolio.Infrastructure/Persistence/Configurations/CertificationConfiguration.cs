@@ -48,6 +48,11 @@ public sealed class CertificationConfiguration :
 
         builder.Property(
                 certification =>
+                    certification.CertificationType)
+            .HasMaxLength(100);
+
+        builder.Property(
+                certification =>
                     certification.Fee)
             .HasMaxLength(100);
 

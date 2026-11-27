@@ -62,6 +62,7 @@ function createEmptyForm(): CertificationFormValues {
     certificationName: "",
     program: "",
     category: "",
+    certificationType: "",
     fee: "",
     location: "",
     status: "Complete",
@@ -101,6 +102,8 @@ function mapCertificationToForm(
     program: certification.program ?? "",
 
     category: certification.category ?? "",
+
+    certificationType: certification.certificationType ?? "",
 
     fee: certification.fee ?? "",
 
@@ -1124,6 +1127,20 @@ export default function CertificationFormModal({
                 <option value="Certification">Certification</option>
                 <option value="Accreditation">Accreditation</option>
               </select>
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="cert-certification-type">Certification Type</label>
+              <input
+                id="cert-certification-type"
+                type="text"
+                maxLength={100}
+                value={values.certificationType}
+                placeholder="Enter certification type"
+                onChange={(event) =>
+                  updateField("certificationType", event.target.value)
+                }
+              />
             </div>
 
             <div className="form-field">

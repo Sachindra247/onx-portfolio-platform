@@ -30,6 +30,8 @@ public sealed class Certification : AuditableEntity
 
     public string? Category { get; set; }
 
+    public string? CertificationType { get; set; }
+
     public string? Fee { get; set; }
 
     public string? Location { get; set; }

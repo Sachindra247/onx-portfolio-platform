@@ -43,6 +43,10 @@ namespace OnXPortfolio.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("CertificationPersonId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("CertificationType")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 

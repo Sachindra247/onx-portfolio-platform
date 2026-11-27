@@ -88,6 +88,9 @@ public sealed class CreateCertificationRequest
     public string? Category { get; set; }
 
     [MaxLength(100)]
+    public string? CertificationType { get; set; }
+
+    [MaxLength(100)]
     public string? Fee { get; set; }
 
     [MaxLength(100)]

@@ -45,6 +45,7 @@ export interface CertificationDto {
   updatedAtUtc: string;
   program?: string | null;
   category?: string | null;
+  certificationType?: string | null;
   location?: string | null;
   fee?: string | null;
 }
@@ -64,6 +65,7 @@ export interface CertificationRequest {
   certificationName: string;
   program: string | null;
   category: string | null;
+  certificationType?: string | null;
   fee: string | null;
   location: string | null;
   status: CertificationStatus;
@@ -91,6 +93,7 @@ export interface CertificationFormValues {
   certificationName: string;
   program: string;
   category: string;
+  certificationType: string;
   fee: string;
   location: string;
   status: CertificationStatus;
@@ -166,6 +169,7 @@ export type CertificationSortField =
   | "certificationName"
   | "program"
   | "category"
+  | "certificationType"
   | "location"
   | "fee"
   | "status"

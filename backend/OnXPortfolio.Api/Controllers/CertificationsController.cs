@@ -205,6 +205,9 @@ public sealed class CertificationsController : ControllerBase
                             Category =
                                 certification.Category,
 
+                            CertificationType =
+                                certification.CertificationType,
+
                             Fee =
                                 certification.Fee,
 
@@ -708,6 +711,10 @@ PersonName =
                     NormalizeOptionalText(
                         request.Category),
 
+                CertificationType =
+                    NormalizeOptionalText(
+                        request.CertificationType),
+
                 Fee =
                     NormalizeOptionalText(
                         request.Fee),
@@ -907,6 +914,13 @@ certification.PersonName =
         certification.Category =
             NormalizeOptionalText(
                 request.Category);
+
+        if (request.CertificationTypeSpecified)
+        {
+            certification.CertificationType =
+                NormalizeOptionalText(
+                    request.CertificationType);
+        }
 
         certification.Fee =
             NormalizeOptionalText(
@@ -2323,6 +2337,9 @@ var sentCount =
                             Category =
                                 certification.Category,
 
+                            CertificationType =
+                                certification.CertificationType,
+
                             Fee =
                                 certification.Fee,
 
@@ -2507,6 +2524,9 @@ ManagerEmail =
 
             Category =
                 certification.Category,
+
+            CertificationType =
+                certification.CertificationType,
 
             Fee =
                 certification.Fee,

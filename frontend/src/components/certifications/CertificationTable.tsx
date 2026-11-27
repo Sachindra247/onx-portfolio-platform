@@ -97,6 +97,14 @@ export default function CertificationTable({
             />
 
             <SortableHeading
+              field="certificationType"
+              label="Certification Type"
+              activeField={sortField}
+              direction={sortDirection}
+              onSort={onSort}
+            />
+
+            <SortableHeading
               field="location"
               label="Location"
               activeField={sortField}
@@ -214,6 +222,7 @@ export default function CertificationTable({
 
               <td>{certification.program ?? "—"}</td>
               <td>{certification.category ?? "—"}</td>
+              <td>{certification.certificationType ?? "—"}</td>
               <td>{certification.location ?? "—"}</td>
               <td>{certification.fee ?? "—"}</td>
 

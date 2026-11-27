@@ -77,6 +77,22 @@ public sealed class UpdateCertificationRequest
     [MaxLength(100)]
     public string? Category { get; set; }
 
+    private string? _certificationType;
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool CertificationTypeSpecified { get; private set; }
+
+    [MaxLength(100)]
+    public string? CertificationType
+    {
+        get => _certificationType;
+        set
+        {
+            _certificationType = value;
+            CertificationTypeSpecified = true;
+        }
+    }
+
     [MaxLength(100)]
     public string? Fee { get; set; }
 
