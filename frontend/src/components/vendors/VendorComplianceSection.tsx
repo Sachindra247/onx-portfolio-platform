@@ -626,6 +626,16 @@ export default function VendorComplianceSection({
 
                 <div className="vendor-activities__metadata">
                   <span>
+                    Actual value source:{" "}
+                    {requirement.actualValueSource === "CertificationTracker"
+                      ? "Certification Tracker"
+                      : requirement.actualValueSource === "Manual" ||
+                          requirement.actualValueSource === undefined
+                        ? "Manual"
+                        : "Unknown"}
+                  </span>
+
+                  <span>
                     Last updated:{" "}
                     {new Date(requirement.updatedAtUtc).toLocaleString("en-CA")}
                   </span>

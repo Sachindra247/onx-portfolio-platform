@@ -1463,6 +1463,7 @@ private static VendorComplianceRequirementDto
         RequirementType = requirement.RequirementType,
         TargetValue = requirement.TargetValue,
         ActualValue = requirement.ActualValue,
+        ActualValueSource = requirement.ActualValueSource,
         Unit = requirement.Unit,
         PeriodStart = requirement.PeriodStart,
         PeriodEnd = requirement.PeriodEnd,

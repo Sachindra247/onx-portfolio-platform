@@ -20,6 +20,12 @@ public sealed class VendorComplianceRequirementDto
 
     public decimal? ActualValue { get; set; }
 
+    public VendorComplianceActualValueSource ActualValueSource
+    {
+        get;
+        set;
+    } = VendorComplianceActualValueSource.Manual;
+
     public string Unit { get; set; } = string.Empty;
 
     public DateOnly PeriodStart { get; set; }

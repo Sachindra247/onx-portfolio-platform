@@ -28,6 +28,11 @@ public sealed class VendorComplianceRequirementConfiguration :
         builder.Property(requirement => requirement.ActualValue)
             .HasPrecision(18, 2);
 
+        builder.Property(requirement => requirement.ActualValueSource)
+            .HasDefaultValue(VendorComplianceActualValueSource.Manual)
+            .HasSentinel(VendorComplianceActualValueSource.Manual)
+            .IsRequired();
+
         builder.Property(requirement => requirement.Unit)
             .HasMaxLength(50)
             .IsRequired();

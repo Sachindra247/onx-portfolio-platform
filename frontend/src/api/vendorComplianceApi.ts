@@ -20,6 +20,10 @@ export const VENDOR_COMPLIANCE_REQUIREMENT_TYPES: {
   { value: "Other", label: "Other" },
 ];
 
+export type VendorComplianceActualValueSource =
+  | "Manual"
+  | "CertificationTracker";
+
 export interface VendorComplianceRequirementDto {
   id: string;
   vendorId: string;
@@ -27,6 +31,7 @@ export interface VendorComplianceRequirementDto {
   requirementType: VendorComplianceRequirementType;
   targetValue: number;
   actualValue: number | null;
+  actualValueSource?: VendorComplianceActualValueSource;
   unit: string;
   periodStart: string;
   periodEnd: string;
