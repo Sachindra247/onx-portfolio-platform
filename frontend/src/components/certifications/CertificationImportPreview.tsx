@@ -1,6 +1,9 @@
 import { AlertCircle, CheckCircle2, X } from "lucide-react";
 
-import type { CertificationImportPreviewDto } from "../../types/certifications";
+import type {
+  CertificationImportPreviewDto,
+  CertificationImportPreviewRowDto,
+} from "../../types/certifications";
 
 interface CertificationImportPreviewProps {
   preview: CertificationImportPreviewDto;
@@ -125,6 +128,7 @@ export function CertificationImportPreview({
               <th>Certification</th>
               <th>Status</th>
               <th>Category</th>
+              <th>Certification Type</th>
               <th>Location</th>
               <th>Fee</th>
               <th>Validation</th>
@@ -149,6 +153,8 @@ export function CertificationImportPreview({
                 <td>{row.status || "—"}</td>
 
                 <td>{row.category || "—"}</td>
+
+                <td>{formatCertificationTypePreview(row)}</td>
 
                 <td>{row.location || "—"}</td>
 
@@ -178,6 +184,26 @@ export function CertificationImportPreview({
       </div>
     </section>
   );
+}
+
+function formatCertificationTypePreview(
+  row: CertificationImportPreviewRowDto,
+): string {
+  if (!row.isValid || row.action === "Invalid") {
+    return "—";
+  }
+
+  if (!row.certificationTypeSpecified) {
+    return row.action === "New" ? "Unclassified" : "Unchanged";
+  }
+
+  const certificationType = row.certificationType?.trim();
+
+  if (certificationType) {
+    return certificationType;
+  }
+
+  return row.action === "New" ? "Unclassified" : "Clear existing type";
 }
 
 interface SummaryItemProps {

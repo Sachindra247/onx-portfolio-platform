@@ -17,6 +17,7 @@ const csvHeaders = [
   "Lead",
   "Rebate",
   "Notes",
+  "Certification Type",
 ];
 
 export function exportCertificationBulkEditCsv(
@@ -42,6 +43,7 @@ export function exportCertificationBulkEditCsv(
     certification.practiceLead ?? "",
     certification.rebateImpact ?? "",
     certification.notes ?? "",
+    certification.certificationType ?? "",
   ]);
 
   const csv = [

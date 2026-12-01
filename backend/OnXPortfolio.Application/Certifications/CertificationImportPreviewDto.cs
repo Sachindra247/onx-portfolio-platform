@@ -39,6 +39,10 @@ public sealed class CertificationImportPreviewRowDto
 
     public string? Category { get; set; }
 
+    public string? CertificationType { get; set; }
+
+    public bool CertificationTypeSpecified { get; set; }
+
     public string? Location { get; set; }
 
     public string? Fee { get; set; }

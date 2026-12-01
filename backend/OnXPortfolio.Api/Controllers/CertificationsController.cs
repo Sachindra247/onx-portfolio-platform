@@ -1046,7 +1046,8 @@ public async Task<ActionResult<CertificationImportPreviewDto>>
             "Expiry",
             "Lead",
             "Rebate",
-            "Notes"
+            "Notes",
+            "Certification Type"
         };
 
     var parsedRows =
@@ -1082,7 +1083,8 @@ public async Task<ActionResult<CertificationImportPreviewDto>>
             reader.ReadFields();
 
         if (headers is null ||
-            headers.Length != expectedHeaders.Length)
+            (headers.Length != expectedHeaders.Length &&
+             headers.Length != expectedHeaders.Length - 1))
         {
             return BadRequest(
                 new
@@ -1094,7 +1096,7 @@ public async Task<ActionResult<CertificationImportPreviewDto>>
 
         for (
             var index = 0;
-            index < expectedHeaders.Length;
+            index < headers.Length;
             index++)
         {
             var actualHeader =
@@ -1137,7 +1139,7 @@ public async Task<ActionResult<CertificationImportPreviewDto>>
                 continue;
             }
 
-            if (fields.Length != expectedHeaders.Length)
+            if (fields.Length != headers.Length)
             {
                 parsedRows.Add(
                     new ParsedCertificationImportRow
@@ -1146,7 +1148,7 @@ public async Task<ActionResult<CertificationImportPreviewDto>>
                             rowNumber,
 
                         ParseError =
-                            $"Expected {expectedHeaders.Length} columns but found {fields.Length}."
+                            $"Expected {headers.Length} columns but found {fields.Length}."
                     });
 
                 continue;
@@ -1209,7 +1211,15 @@ public async Task<ActionResult<CertificationImportPreviewDto>>
 
                     Notes =
                         NormalizeOptionalText(
-                            fields[14])
+                            fields[14]),
+
+                    CertificationTypeSpecified =
+                        headers.Length == expectedHeaders.Length,
+
+                    CertificationType =
+                        headers.Length == expectedHeaders.Length
+                            ? NormalizeOptionalText(fields[15])
+                            : null
                 });
         }
     }
@@ -1307,6 +1317,12 @@ public async Task<ActionResult<CertificationImportPreviewDto>>
                 Category =
                     parsedRow.Category,
 
+                CertificationType =
+                    parsedRow.CertificationType,
+
+                CertificationTypeSpecified =
+                    parsedRow.CertificationTypeSpecified,
+
                 Location =
                     parsedRow.Location,
 
@@ -1331,6 +1347,8 @@ public async Task<ActionResult<CertificationImportPreviewDto>>
 
             previewRow.Action =
                 "Invalid";
+
+            result.ErrorRows++;
 
             result.Rows.Add(
                 previewRow);
@@ -1403,6 +1421,12 @@ public async Task<ActionResult<CertificationImportPreviewDto>>
         {
             previewRow.Errors.Add(
                 "Certification is required.");
+        }
+
+        if (parsedRow.CertificationType is { Length: > 100 })
+        {
+            previewRow.Errors.Add(
+                "Certification Type must not exceed 100 characters.");
         }
 
         CertificationStatus? parsedStatus = null;
@@ -1804,6 +1828,10 @@ public async Task<ActionResult<CertificationImportResultDto>>
                             NormalizeOptionalText(
                                 row.Category),
 
+                        CertificationType =
+                            NormalizeOptionalText(
+                                row.CertificationType),
+
                         Fee =
                             NormalizeOptionalText(
                                 row.Fee),
@@ -1926,6 +1954,13 @@ public async Task<ActionResult<CertificationImportResultDto>>
             existingCertification.Category =
                 NormalizeOptionalText(
                     row.Category);
+
+            if (row.CertificationTypeSpecified)
+            {
+                existingCertification.CertificationType =
+                    NormalizeOptionalText(
+                        row.CertificationType);
+            }
 
             existingCertification.Fee =
                 NormalizeOptionalText(
@@ -3115,6 +3150,10 @@ private static string BuildUserName(
     public string? Program { get; set; }
 
     public string? Category { get; set; }
+
+    public string? CertificationType { get; set; }
+
+    public bool CertificationTypeSpecified { get; set; }
 
     public string? Location { get; set; }
 

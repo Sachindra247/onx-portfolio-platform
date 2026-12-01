@@ -197,6 +197,8 @@ export interface CertificationImportPreviewRowDto {
   certificationName: string;
   status: string;
   category: string | null;
+  certificationType?: string | null;
+  certificationTypeSpecified?: boolean;
   location: string | null;
   fee: string | null;
   dateCompleted: string | null;
