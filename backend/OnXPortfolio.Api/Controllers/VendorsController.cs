@@ -22,6 +22,9 @@ public sealed class VendorsController :
     private readonly CurrentUserService
         _currentUserService;
 
+    private readonly VendorComplianceCalculationService
+        _complianceCalculationService;
+
 
     private static readonly Expression<Func<Vendor, VendorDto>>
         VendorProjection = vendor => new VendorDto
@@ -51,13 +54,17 @@ public sealed class VendorsController :
 
     public VendorsController(
         AppDbContext dbContext,
-        CurrentUserService currentUserService)
+        CurrentUserService currentUserService,
+        VendorComplianceCalculationService complianceCalculationService)
     {
         _dbContext =
             dbContext;
 
         _currentUserService =
             currentUserService;
+
+        _complianceCalculationService =
+            complianceCalculationService;
     }
 
     [HttpGet]
@@ -1439,17 +1446,20 @@ private static void ApplyComplianceRequirementValues(
 }
 
 
-private static VendorComplianceRequirementDto
+private VendorComplianceRequirementDto
     MapComplianceRequirement(
         VendorComplianceRequirement requirement)
 {
+    var calculation =
+        _complianceCalculationService.Calculate(requirement);
+
     decimal? achievementPercentage = null;
 
-    if (requirement.ActualValue.HasValue &&
+    if (calculation.EffectiveActualValue.HasValue &&
         requirement.TargetValue > 0)
     {
         achievementPercentage = decimal.Round(
-            requirement.ActualValue.Value /
+            calculation.EffectiveActualValue.Value /
             requirement.TargetValue * 100m,
             2,
             MidpointRounding.AwayFromZero);
@@ -1464,6 +1474,10 @@ private static VendorComplianceRequirementDto
         TargetValue = requirement.TargetValue,
         ActualValue = requirement.ActualValue,
         ActualValueSource = requirement.ActualValueSource,
+        CalculatedActualValue = calculation.CalculatedActualValue,
+        EffectiveActualValue = calculation.EffectiveActualValue,
+        CalculationStatus = calculation.Status,
+        CalculationMessage = calculation.Message,
         Unit = requirement.Unit,
         PeriodStart = requirement.PeriodStart,
         PeriodEnd = requirement.PeriodEnd,

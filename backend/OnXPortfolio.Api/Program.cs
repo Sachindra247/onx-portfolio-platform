@@ -11,6 +11,7 @@ using OnXPortfolio.Api.Auth;
 using OnXPortfolio.Domain.Users;
 
 using OnXPortfolio.Application.Certifications;
+using OnXPortfolio.Application.Vendors;
 using OnXPortfolio.Application.Email;
 using OnXPortfolio.Infrastructure.Email;
 
@@ -135,6 +136,8 @@ builder.Services.AddAuthorization();
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<CurrentUserService>();
+
+builder.Services.AddScoped<VendorComplianceCalculationService>();
 
 builder.Services.Configure<CertificationReminderOptions>(
     builder.Configuration.GetSection(

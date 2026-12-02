@@ -26,6 +26,18 @@ public sealed class VendorComplianceRequirementDto
         set;
     } = VendorComplianceActualValueSource.Manual;
 
+    public decimal? CalculatedActualValue { get; set; }
+
+    public decimal? EffectiveActualValue { get; set; }
+
+    public VendorComplianceCalculationStatus CalculationStatus
+    {
+        get;
+        set;
+    }
+
+    public string? CalculationMessage { get; set; }
+
     public string Unit { get; set; } = string.Empty;
 
     public DateOnly PeriodStart { get; set; }
