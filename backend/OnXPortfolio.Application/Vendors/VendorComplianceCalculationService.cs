@@ -2,7 +2,7 @@ using OnXPortfolio.Domain.Vendors;
 
 namespace OnXPortfolio.Application.Vendors;
 
-public sealed class VendorComplianceCalculationService
+public sealed partial class VendorComplianceCalculationService
 {
     public VendorComplianceCalculationResult Calculate(
         VendorComplianceRequirement requirement)
