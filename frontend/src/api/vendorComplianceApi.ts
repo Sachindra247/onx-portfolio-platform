@@ -24,6 +24,13 @@ export type VendorComplianceActualValueSource =
   | "Manual"
   | "CertificationTracker";
 
+export type VendorComplianceCalculationStatus =
+  | "Manual"
+  | "Calculated"
+  | "RulesNotConfigured"
+  | "InsufficientData"
+  | "UnsupportedRequirement";
+
 export interface VendorComplianceRequirementDto {
   id: string;
   vendorId: string;
@@ -32,6 +39,10 @@ export interface VendorComplianceRequirementDto {
   targetValue: number;
   actualValue: number | null;
   actualValueSource?: VendorComplianceActualValueSource;
+  calculatedActualValue?: number | null;
+  effectiveActualValue?: number | null;
+  calculationStatus?: VendorComplianceCalculationStatus;
+  calculationMessage?: string | null;
   unit: string;
   periodStart: string;
   periodEnd: string;

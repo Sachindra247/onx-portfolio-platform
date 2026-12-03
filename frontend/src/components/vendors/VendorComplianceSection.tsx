@@ -80,6 +80,64 @@ function sortRequirements(
   );
 }
 
+function getEffectiveActualValue(
+  requirement: VendorComplianceRequirementDto,
+): number | null {
+  if (
+    requirement.actualValueSource === "Manual" ||
+    requirement.actualValueSource === undefined
+  ) {
+    return requirement.effectiveActualValue === undefined
+      ? requirement.actualValue
+      : requirement.effectiveActualValue;
+  }
+
+  if (
+    requirement.actualValueSource === "CertificationTracker" &&
+    requirement.calculationStatus === "Calculated"
+  ) {
+    return requirement.effectiveActualValue ?? null;
+  }
+
+  return null;
+}
+
+function isManualRequirement(
+  requirement: VendorComplianceRequirementDto,
+): boolean {
+  return (
+    requirement.actualValueSource === "Manual" ||
+    requirement.actualValueSource === undefined
+  );
+}
+
+function getEffectiveAchievementPercentage(
+  requirement: VendorComplianceRequirementDto,
+): number | null {
+  return getEffectiveActualValue(requirement) === null
+    ? null
+    : requirement.achievementPercentage ?? null;
+}
+
+function getCalculationStatusLabel(
+  requirement: VendorComplianceRequirementDto,
+): string {
+  switch (requirement.calculationStatus) {
+    case "Manual":
+      return "Manually reported";
+    case "Calculated":
+      return "Automatically calculated";
+    case "RulesNotConfigured":
+      return "Eligibility rules not configured";
+    case "InsufficientData":
+      return "Insufficient certification data";
+    case "UnsupportedRequirement":
+      return "Automatic calculation not supported";
+    default:
+      return "Calculation status unavailable";
+  }
+}
+
 function getAchievementStatus(value: number | null): string {
   if (value === null) return "Not reported";
   if (value >= 100) return "Target met";
@@ -165,6 +223,8 @@ export default function VendorComplianceSection({
   }
 
   function handleEdit(requirement: VendorComplianceRequirementDto) {
+    if (!canManageVendors || !isManualRequirement(requirement)) return;
+
     setEditingId(requirement.id);
 
     setForm({
@@ -317,18 +377,20 @@ export default function VendorComplianceSection({
     }
   }
 
-  const targetsMet = requirements.filter(
-    (item) =>
-      item.achievementPercentage !== null && item.achievementPercentage >= 100,
+  const percentages = requirements.map(
+    getEffectiveAchievementPercentage,
+  );
+
+  const targetsMet = percentages.filter(
+    (value) => value !== null && value >= 100,
   ).length;
 
-  const belowTarget = requirements.filter(
-    (item) =>
-      item.achievementPercentage !== null && item.achievementPercentage < 100,
+  const belowTarget = percentages.filter(
+    (value) => value !== null && value < 100,
   ).length;
 
-  const notReported = requirements.filter(
-    (item) => item.achievementPercentage === null,
+  const notReported = percentages.filter(
+    (value) => value === null,
   ).length;
 
   if (!canManageVendors) return null;
@@ -524,7 +586,12 @@ export default function VendorComplianceSection({
       {!loading && !loadError && requirements.length > 0 && (
         <div className="vendor-activities__list">
           {requirements.map((requirement) => {
-            const percentage = requirement.achievementPercentage;
+            const actualValue = getEffectiveActualValue(requirement);
+            const percentage = getEffectiveAchievementPercentage(requirement);
+            const isManual = isManualRequirement(requirement);
+            const missingValueLabel = isManual
+              ? "Not reported"
+              : "Not calculated";
 
             const color = getAchievementColor(percentage);
 
@@ -539,7 +606,7 @@ export default function VendorComplianceSection({
                     <h5>{requirement.name}</h5>
                   </div>
 
-                  {!editing && (
+                  {!editing && isManual && (
                     <button
                       type="button"
                       className="vendor-activities__edit"
@@ -567,11 +634,9 @@ export default function VendorComplianceSection({
                   <div>
                     <span>Actual</span>
                     <strong>
-                      {requirement.actualValue === null
-                        ? "Not reported"
-                        : `${formatNumber(
-                            requirement.actualValue,
-                          )} ${requirement.unit}`}
+                      {actualValue === null
+                        ? missingValueLabel
+                        : `${formatNumber(actualValue)} ${requirement.unit}`}
                     </strong>
                   </div>
 
@@ -598,7 +663,7 @@ export default function VendorComplianceSection({
                         : Math.min(percentage, 100)
                     }
                     aria-valuetext={
-                      percentage === null ? "Not reported" : `${percentage}%`
+                      percentage === null ? missingValueLabel : `${percentage}%`
                     }
                   >
                     <div
@@ -614,9 +679,20 @@ export default function VendorComplianceSection({
                   </div>
 
                   <span style={{ color }}>
-                    {getAchievementStatus(percentage)}
+                    {percentage === null
+                      ? missingValueLabel
+                      : getAchievementStatus(percentage)}
                   </span>
                 </div>
+
+                {!isManual && (
+                  <div className="vendor-activities__notes">
+                    <strong>{getCalculationStatusLabel(requirement)}</strong>
+                    {requirement.calculationMessage && (
+                      <p>{requirement.calculationMessage}</p>
+                    )}
+                  </div>
+                )}
 
                 {requirement.notes && (
                   <p className="vendor-activities__notes">

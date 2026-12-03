@@ -1285,6 +1285,7 @@ public async Task<ActionResult<VendorComplianceRequirementDto>>
 [ProducesResponseType(StatusCodes.Status401Unauthorized)]
 [ProducesResponseType(StatusCodes.Status403Forbidden)]
 [ProducesResponseType(StatusCodes.Status404NotFound)]
+[ProducesResponseType(StatusCodes.Status409Conflict)]
 public async Task<ActionResult<VendorComplianceRequirementDto>>
     UpdateVendorComplianceRequirement(
         Guid id,
@@ -1322,6 +1323,14 @@ public async Task<ActionResult<VendorComplianceRequirementDto>>
     if (requirement is null)
     {
         return NotFound();
+    }
+
+    if (requirement.ActualValueSource != VendorComplianceActualValueSource.Manual)
+    {
+        return Conflict(new
+        {
+            message = "Automatically calculated requirements cannot be edited manually."
+        });
     }
 
     ApplyComplianceRequirementValues(requirement, request);
