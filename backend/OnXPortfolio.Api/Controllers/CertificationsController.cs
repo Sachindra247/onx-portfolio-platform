@@ -1233,13 +1233,9 @@ public async Task<ActionResult<CertificationImportPreviewDto>>
             });
     }
 
-    var activeVendors =
+        var vendors =
         await _dbContext.Vendors
             .AsNoTracking()
-            .Where(vendor =>
-                vendor.IsActive)
-            .Select(vendor =>
-                vendor.Name)
             .ToListAsync(
                 cancellationToken);
 
@@ -1255,15 +1251,15 @@ public async Task<ActionResult<CertificationImportPreviewDto>>
             .Distinct()
             .ToList();
 
-    var existingCertificationIds =
+        var existingCertificationVendorIds =
         await _dbContext.Certifications
             .AsNoTracking()
             .Where(certification =>
                 validCertificationIds.Contains(
                     certification.Id))
-            .Select(certification =>
-                certification.Id)
-            .ToListAsync(
+            .ToDictionaryAsync(
+                certification => certification.Id,
+                certification => certification.VendorId,
                 cancellationToken);
 
     var duplicateIds =
@@ -1376,7 +1372,7 @@ public async Task<ActionResult<CertificationImportPreviewDto>>
                 previewRow.CertificationId =
                     parsedCertificationId;
 
-                if (!existingCertificationIds.Contains(
+                    if (!existingCertificationVendorIds.ContainsKey(
                         parsedCertificationId))
                 {
                     previewRow.Errors.Add(
@@ -1399,22 +1395,32 @@ public async Task<ActionResult<CertificationImportPreviewDto>>
                 "Person is required.");
         }
 
+
+            Guid? existingVendorId = null;
+
+            if (certificationId.HasValue &&
+                existingCertificationVendorIds.TryGetValue(
+                    certificationId.Value,
+                    out var currentVendorId))
+            {
+                existingVendorId = currentVendorId;
+            }
+
         if (string.IsNullOrWhiteSpace(
                 parsedRow.VendorName))
         {
             previewRow.Errors.Add(
                 "Vendor is required.");
         }
-        else if (!activeVendors.Any(
-                     vendorName =>
-                         string.Equals(
-                             vendorName,
+            else if (CertificationImportVendorResolver.Resolve(
+                         vendors,
                              parsedRow.VendorName,
-                             StringComparison.OrdinalIgnoreCase)))
+                         existingVendorId) is null)
         {
             previewRow.Errors.Add(
-                "Vendor does not exist or is inactive.");
+                    "Vendor does not exist, is ambiguous, or is inactive for this assignment.");
         }
+
 
         if (string.IsNullOrWhiteSpace(
                 parsedRow.CertificationName))
@@ -1679,22 +1685,19 @@ public async Task<ActionResult<CertificationImportResultDto>>
             });
     }
 
+
     // -----------------------------------------------------
-    // Load active vendors once.
+        // Load all vendors for shared import validation.
+        // Existing inactive associations may be retained,
+        // but new vendor assignments must be active.
     // -----------------------------------------------------
 
-    var activeVendors =
+        var vendors =
         await _dbContext.Vendors
-            .Where(vendor =>
-                vendor.IsActive)
+                .AsNoTracking()
             .ToListAsync(
                 cancellationToken);
 
-    var vendorsByName =
-        activeVendors.ToDictionary(
-            vendor => vendor.Name,
-            vendor => vendor,
-            StringComparer.OrdinalIgnoreCase);
 
     // -----------------------------------------------------
     // Load every existing certification referenced by ID.
@@ -1753,13 +1756,34 @@ public async Task<ActionResult<CertificationImportResultDto>>
             var row in preview.Rows.Where(
                 row => row.IsValid))
         {
-            if (!vendorsByName.TryGetValue(
+
+                Guid? existingVendorId = null;
+
+                if (row.CertificationId.HasValue)
+                {
+                    if (!existingCertifications.TryGetValue(
+                            row.CertificationId.Value,
+                            out var currentCertification))
+                    {
+                        throw new InvalidOperationException(
+                            $"CSV row {row.RowNumber}: Certification ID '{row.CertificationId}' no longer exists.");
+                    }
+
+                    existingVendorId = currentCertification.VendorId;
+                }
+
+                var vendor =
+                    CertificationImportVendorResolver.Resolve(
+                        vendors,
                     row.VendorName,
-                    out var vendor))
+                        existingVendorId);
+
+                if (vendor is null)
             {
                 throw new InvalidOperationException(
-                    $"Vendor '{row.VendorName}' could not be resolved.");
+                        $"CSV row {row.RowNumber}: Vendor '{row.VendorName}' does not exist, is ambiguous, or is inactive for this assignment.");
             }
+
 
             if (!Enum.TryParse<CertificationStatus>(
                     row.Status.Replace(
